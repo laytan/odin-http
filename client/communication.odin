@@ -20,19 +20,19 @@ parse_endpoint :: proc(target: string) -> (url: http.URL, endpoint: net.Endpoint
 	switch t in host_or_endpoint {
 	case net.Endpoint:
 		endpoint = t
-		return
 	case net.Host:
 		ep4, ep6 := net.resolve(t.hostname) or_return
 		endpoint = ep4 if ep4.address != nil else ep6
 
 		endpoint.port = t.port
-		if endpoint.port == 0 {
-			endpoint.port = url.scheme == "https" ? 443 : 80
-		}
-		return
 	case:
 		unreachable()
 	}
+
+	if endpoint.port == 0 {
+		endpoint.port = url.scheme == "https" ? 443 : 80
+	}
+	return
 }
 
 format_request :: proc(target: http.URL, request: ^Request, allocator := context.allocator) -> (buf: bytes.Buffer) {
